@@ -1,0 +1,118 @@
+CH32V307 实验 3 —— 串口实测记录
+============================================================
+日期     : 2026-12-25
+串口     : COM8, 115200-8-N-1 (WCH-Link 虚拟串口)
+固件     : CH32V307_Exp3.hex (2026-12-25 11:53:11 编译, 11:53:29 下载, 校验通过)
+测试方式 : PowerShell System.IO.Ports.SerialPort 直接收发
+
+一、复位启动横幅 + 前 14 行周期输出（复位后抓取）
+------------------------------------------------------------
+
+============================================================
+ CH32V307 Exp3 : ADC multi-channel + DMA + UART1
+ SYSCLK=96000000 Hz  PCLK2=96000000 Hz  ADCCLK=12000000 Hz
+ ADC1  : scan 2CH  CH0=PA0(IN0) Rank1, CH1=PA1(IN1) Rank2
+         sample=239.5cyc, scan period=42 us (~23809 scans/s)
+ DMA1  : CH1 circular, HalfWord, buf=0x20000214 (size=2)
+ CAL   : -2
+ UART1 : 115200-8-N-1, output period=500 ms
+ FILTER: remove min/max average, WIN=16 samples, sample=10 ms
+ Format: #no T=time | CH0 raw=xxxx filt=xxxx x.xxxV | CH1 ...
+ Type HELP for commands.
+============================================================
+#0001 T=0.559s | CH0 raw=2305 filt=2303 1.856V | CH1 raw=2040 filt=2040 1.644V
+#0002 T=1.059s | CH0 raw=2301 filt=2302 1.855V | CH1 raw=2041 filt=2040 1.644V
+#0003 T=1.559s | CH0 raw=2299 filt=2301 1.854V | CH1 raw=2040 filt=2040 1.644V
+#0004 T=2.059s | CH0 raw=2297 filt=2300 1.853V | CH1 raw=2041 filt=2040 1.644V
+#0005 T=2.559s | CH0 raw=2294 filt=2299 1.853V | CH1 raw=2039 filt=2040 1.644V
+#0006 T=3.059s | CH0 raw=2301 filt=2299 1.853V | CH1 raw=2039 filt=2040 1.644V
+#0007 T=3.559s | CH0 raw=2305 filt=2300 1.853V | CH1 raw=2040 filt=2040 1.644V
+#0008 T=4.059s | CH0 raw=2296 filt=2302 1.855V | CH1 raw=2040 filt=2040 1.644V
+#0009 T=4.559s | CH0 raw=2305 filt=2299 1.853V | CH1 raw=2040 filt=2040 1.644V
+#0010 T=5.059s | CH0 raw=2296 filt=2301 1.854V | CH1 raw=2040 filt=2040 1.644V
+#0011 T=5.559s | CH0 raw=2304 filt=2299 1.853V | CH1 raw=2039 filt=2040 1.644V
+#0012 T=6.059s | CH0 raw=2308 filt=2301 1.854V | CH1 raw=2040 filt=2040 1.644V
+#0013 T=6.559s | CH0 raw=2308 filt=2300 1.853V | CH1 raw=2040 filt=2040 1.644V
+#0014 T=7.059s | CH0 raw=2300 filt=2303 1.856V | CH1 raw=2039 filt=2040 1.644V
+
+（相邻行 T 差值 = 0.500 s，即输出周期 500 ms）
+
+二、稳定运行时的周期输出（另一段抓取）
+------------------------------------------------------------
+#0056 T=28.059s | CH0 raw=2301 filt=2300 1.853V | CH1 raw=2039 filt=2040 1.644V
+#0057 T=28.559s | CH0 raw=2300 filt=2298 1.852V | CH1 raw=2040 filt=2040 1.644V
+#0058 T=29.059s | CH0 raw=2305 filt=2301 1.854V | CH1 raw=2039 filt=2040 1.644V
+#0059 T=29.559s | CH0 raw=2295 filt=2299 1.853V | CH1 raw=2041 filt=2040 1.644V
+#0060 T=30.059s | CH0 raw=2305 filt=2301 1.854V | CH1 raw=2040 filt=2040 1.644V
+#0061 T=30.559s | CH0 raw=2295 filt=2299 1.853V | CH1 raw=2040 filt=2040 1.644V
+#0062 T=31.059s | CH0 raw=2294 filt=2298 1.852V | CH1 raw=2040 filt=2040 1.644V
+#0063 T=31.559s | CH0 raw=2308 filt=2301 1.854V | CH1 raw=2040 filt=2040 1.644V
+#0064 T=32.059s | CH0 raw=2293 filt=2303 1.856V | CH1 raw=2039 filt=2040 1.644V
+
+三、串口指令测试（“>>>” 为 PC 发送内容，其余为单片机回复/周期输出）
+------------------------------------------------------------
+>>> HELP
+
+---------------- COMMANDS ----------------
+ HELP / ?          : show this help
+ STATUS            : show ADC/DMA/filter/output status
+ PAUSE / RESUME    : pause / resume periodic output
+ PERIOD <100~5000> : set output period (ms), e.g. PERIOD 1000
+ FILTER ON|OFF     : show filtered value or raw value only
+ FILTER            : toggle filter display
+ WIN <4~32>        : set filter window length (samples)
+ RESET             : clear filter window
+------------------------------------------
+
+>>> STATUS
+[STATUS] ADC1 CH0=PA0(IN0) CH1=PA1(IN1) ADCCLK=12000000 Hz SCAN=23809 Hz
+[STATUS] DMA1_CH1=CIRCULAR buf=0x20000214 [0]=2296 [1]=2040
+[STATUS] CAL=-2 FILTER=ON WIN=16/16 SAMPLE=10 ms OUTPUT=ON PERIOD=500 ms COUNT=89
+[STATUS] CH0 raw=2296 filt=2302 1.855V | CH1 raw=2040 filt=2040 1.644V
+#0090 T=45.059s | CH0 raw=2291 filt=2301 1.854V | CH1 raw=2040 filt=2040 1.644V
+
+>>> FILTER OFF
+[OK] Filter display OFF
+#0091 T=45.559s | CH0 raw=2307 1.859V | CH1 raw=2039 1.643V
+#0092 T=46.059s | CH0 raw=2306 1.858V | CH1 raw=2040 1.644V
+#0093 T=46.559s | CH0 raw=2304 1.857V | CH1 raw=2039 1.643V
+
+>>> WIN 8
+[OK] Filter window = 8 samples (80 ms)
+
+>>> FILTER ON
+[OK] Filter display ON
+#0094 T=47.059s | CH0 raw=2300 1.853V | CH1 raw=2041 1.645V
+
+>>> PERIOD 1000
+[OK] Output period = 1000 ms
+#0095 T=48.059s | CH0 raw=2299 filt=2302 1.855V | CH1 raw=2040 filt=2039 1.643V
+
+>>> PAUSE
+[OK] Periodic output paused
+
+>>> RESUME
+[OK] Periodic output resumed
+#0096 T=49.570s | CH0 raw=2296 filt=2299 1.853V | CH1 raw=2040 filt=2040 1.644V
+#0097 T=50.570s | CH0 raw=2294 filt=2302 1.855V | CH1 raw=2040 filt=2040 1.644V
+
+>>> PERIOD 500
+[OK] Output period = 500 ms
+
+>>> WIN 16
+[OK] Filter window = 16 samples (160 ms)
+#0098 T=51.070s | CH0 raw=2298 filt=2298 1.852V | CH1 raw=2040 filt=2040 1.644V
+
+>>> FOO
+[ERR] Unknown command: "FOO". Type HELP.
+#0099 T=51.570s | CH0 raw=2291 filt=2300 1.853V | CH1 raw=2039 filt=2040 1.644V
+
+>>> RESET
+[OK] Filter window cleared
+
+四、滤波效果统计（26 行有效样本）
+------------------------------------------------------------
+CH0 raw : 2293 ~ 2308 (平均 2300.46, 跨度 15 LSB)
+CH0 filt: 2298 ~ 2303 (平均 2300.62, 跨度  5 LSB)
+CH1 raw : 2039 ~ 2041 (平均 2039.62, 跨度  2 LSB)
+CH1 filt: 2039 ~ 2040 (平均 2039.92, 跨度  1 LSB)
